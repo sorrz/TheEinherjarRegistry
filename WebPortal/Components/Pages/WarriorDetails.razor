@@ -1,0 +1,82 @@
+﻿@page "/warrior/{Id:int}"
+@using WebPortal.Models
+@using WebPortal.Services
+@inject IWarriorHandler Handler
+@inject NavigationManager NavigationManager
+
+<PageTitle>Warrior Details</PageTitle>
+
+<style>
+    .details-container {
+        padding: 30px;
+        max-width: 700px;
+        margin: auto;
+        color: #ddd;
+    }
+
+    .details-card {
+        background: #262626;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.6);
+    }
+
+    .details-title {
+        font-size: 2rem;
+        color: #f08a24;
+        text-shadow: 0 0 6px rgba(240,138,36,0.5);
+        margin-bottom: 20px;
+    }
+
+    .detail-line {
+        margin-bottom: 12px;
+        font-size: 1.1rem;
+    }
+
+    .btn-back {
+        margin-top: 20px;
+        background: #444;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        color: #fff;
+        font-weight: bold;
+    }
+
+    .btn-back:hover {
+        background: #555;
+    }
+</style>
+
+<div class="details-container">
+
+    @if (warrior == null)
+    {
+        <p>Loading warrior...</p>
+    }
+    else
+    {
+        <div class="details-card">
+            <h2 class="details-title">@warrior.Name</h2>
+
+            <div class="detail-line"><strong>Email:</strong> @warrior.Email</div>
+            <div class="detail-line"><strong>Phone:</strong> @warrior.PhoneNumber</div>
+
+            <button class="btn-back" @onclick="GoBack">Back</button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Warrior? warrior;
+
+    protected override async Task OnInitializedAsync()
+    {
+        warrior = await Handler.GetWarriorByIdAsync(Id);
+    }
+
+    void GoBack() => NavigationManager.NavigateTo("/warriors");
+}

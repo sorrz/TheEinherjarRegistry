@@ -1,7 +1,54 @@
 ﻿@page "/"
 
+
 <PageTitle>Home</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="home-container">
+    <h1 class="home-title">Welcome to the Einherjar Registry</h1>
 
-Welcome to your new app.
+
+    <p class="home-text">
+        A sacred archive recording the chosen warriors destined for Valhalla.<br/>
+        Explore the registry, manage entries, and prepare the honored for their final battle.
+    </p>
+</div>
+
+
+<style>
+.home-container {
+padding: 40px;
+color: #ddd;
+background: #1e1e1e;
+border-radius: 16px;
+box-shadow: 0 0 15px rgba(0,0,0,0.6);
+max-width: 800px;
+margin: auto;
+margin-top: 40px;
+text-align: center;
+}
+
+body {
+    background: radial-gradient(
+        circle at bottom center,
+        #ff3b30 0%,      /* red */
+        #f08a24 35%,     /* orange */
+        #2e2e2e 100%     /* gray/dark top */
+    );
+    background-attachment: fixed; /* keeps it steady during scroll */
+}
+
+.home-title {
+font-size: 2.8rem;
+font-weight: bold;
+color: #f08a24;
+text-shadow: 0 0 6px rgba(240,138,36,0.5);
+margin-bottom: 20px;
+}
+
+
+.home-text {
+font-size: 1.2rem;
+color: #ccc;
+line-height: 1.6;
+}
+</style>

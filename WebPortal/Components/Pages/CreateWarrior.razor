@@ -1,0 +1,90 @@
+﻿@page "/CreateWarrior"
+@using WebPortal.Models
+@using WebPortal.Services
+@inject IWarriorHandler Handler
+@inject NavigationManager NavigationManager
+
+
+<PageTitle>Create Warrior</PageTitle>
+
+<style>
+    .form-container {
+        padding: 30px;
+        max-width: 600px;
+        margin: auto;
+        background: #262626;
+        color: #ddd;
+        border-radius: 12px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.6);
+    }
+
+    .form-title {
+        font-size: 1.8rem;
+        color: #f08a24;
+        margin-bottom: 20px;
+        text-shadow: 0 0 6px rgba(240,138,36,0.5);
+    }
+
+    .form-field {
+        margin-bottom: 16px;
+    }
+
+    .form-field input {
+        width: 100%;
+        padding: 10px;
+        border-radius: 6px;
+        border: none;
+        background: #1e1e1e;
+        color: #fff;
+    }
+
+    .btn-save {
+        background: #f08a24;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        color: #1e1e1e;
+    }
+
+    .btn-save:hover {
+        background: #ffa94d;
+    }
+</style>
+
+<div class="form-container">
+    <h2 class="form-title">Create Warrior</h2>
+
+    <EditForm Model="warrior" OnValidSubmit="HandleCreate">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="form-field">
+            <label>Name</label>
+            <InputText class="form-control" @bind-Value="warrior.Name" />
+        </div>
+
+        <div class="form-field">
+            <label>Email</label>
+            <InputText class="form-control" @bind-Value="warrior.Email" />
+        </div>
+
+        <div class="form-field">
+            <label>Phone Number</label>
+            <InputText class="form-control" @bind-Value="warrior.PhoneNumber" />
+        </div>
+
+        <button class="btn-save" type="submit">Create</button>
+    </EditForm>
+</div>
+
+@code {
+    private Warrior warrior = new();
+
+    private async Task HandleCreate()
+    {
+        await Handler.CreateWarriorAsync(warrior);
+        NavigationManager.NavigateTo("/warriors");
+    }
+}

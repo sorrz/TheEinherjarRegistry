@@ -1,4 +1,7 @@
+using Einherjar.Infrastructure.Data;
+using Einherjar.Infrastructure.Extensions;
 using WebPortal.Components;
+using WebPortal.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -6,7 +9,23 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+// // Database Configuration
+// var connectionString = builder.Configuration.GetConnectionString("WarriorDb");
+
+// Application + Infrastructure
+builder.Services.AddInfrastructure(builder.Configuration);
+
+
+// Register service implementations
+builder.Services.AddScoped<IWarriorService, WarriorService>();
+builder.Services.AddScoped<IWarriorHandler, WarriorHandler>();
+
 var app = builder.Build();
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<WarriorDbContext>();
+    SeedDatabase.DoSeed(db);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

@@ -1,0 +1,152 @@
+﻿@page "/Warriors"
+@using WebPortal.Models
+@using WebPortal.Services
+@inject NavigationManager NavigationManager
+@inject IWarriorHandler Handler;
+
+<PageTitle>Warriors</PageTitle>
+
+<style>
+    .warriors-container {
+        padding: 30px;
+        max-width: 900px;
+        margin: auto;
+        color: #ddd;
+    }
+
+    .warriors-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .warriors-title {
+        font-size: 2.2rem;
+        color: #f08a24;
+        text-shadow: 0 0 6px rgba(240, 138, 36, 0.5);
+    }
+
+    .btn-add {
+        background: #f08a24;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        color: #1e1e1e;
+        box-shadow: 0 0 6px rgba(240, 138, 36, 0.4);
+    }
+
+    .btn-add:hover {
+        background: #ffa94d;
+    }
+
+    .warrior-card {
+        background: #262626;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 12px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .warrior-info {
+        line-height: 1.4;
+    }
+
+    .warrior-actions button {
+        margin-left: 8px;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 10px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .btn-edit {
+        background: #f08a24;
+        color: #1e1e1e;
+    }
+
+    .btn-delete {
+        background: #b02a2a;
+        color: #fff;
+    }
+
+    .btn-info {
+        background: #444;
+        color: #fff;
+    }
+
+    .btn-edit:hover {
+        background: #ffa94d;
+    }
+
+    .btn-delete:hover {
+        background: #d33;
+    }
+
+    .btn-info:hover {
+        background: #555;
+    }
+</style>
+
+<div class="warriors-container">
+    <div class="warriors-header">
+        <h1 class="warriors-title">Warriors of Valhalla</h1>
+        <button class="btn-add" @onclick="Add">+ Add Warrior</button>
+    </div>
+
+    @if (warriors == null)
+    {
+        <p>Loading warriors...</p>
+    }
+    else if (!warriors.Any())
+    {
+        <p>No warriors found.</p>
+    }
+    else
+    {
+        @foreach (var w in warriors)
+        {
+            <div class="warrior-card">
+                <div class="warrior-info">
+                    <strong>@w.Name</strong><br/>
+                    @w.Email<br/>
+                    @w.PhoneNumber
+                </div>
+
+                <div class="warrior-actions">
+                    <button class="btn-info" @onclick="() => ShowInfo(w.Id)">i</button>
+                    <button class="btn-edit" @onclick="() => Edit(w.Id)">Edit</button>
+                    <button class="btn-delete" @onclick="() => OnDeleteClick(w.Id)">Delete</button>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private List<Warrior> warriors;
+    private bool isConnected = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        warriors = await Handler.GetWarriorsAsync();
+    }
+
+    void Edit(int id) => NavigationManager.NavigateTo($"/editwarrior/{id}");
+    void ShowInfo(int id) => NavigationManager.NavigateTo($"/warrior/{id}");
+    void Add() => NavigationManager.NavigateTo("/createwarrior");
+
+    private async Task OnDeleteClick(int id)
+    {
+        await Handler.DeleteWarriorAsync(id);
+        warriors = await Handler.GetWarriorsAsync();
+        StateHasChanged();
+    }
+
+}
