@@ -1,6 +1,7 @@
 using Einherjar.Infrastructure.Data;
 using Einherjar.Infrastructure.Extensions;
 using WebPortal.Components;
+using WebPortal.Handlers;
 using WebPortal.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,10 +22,14 @@ builder.Services.AddScoped<IWarriorService, WarriorService>();
 builder.Services.AddScoped<IWarriorHandler, WarriorHandler>();
 
 var app = builder.Build();
-using (var scope = app.Services.CreateScope())
+// Only seed if not in testing environment
+if (app.Environment.EnvironmentName != "Testing")
 {
-    var db = scope.ServiceProvider.GetRequiredService<WarriorDbContext>();
-    SeedDatabase.DoSeed(db);
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<WarriorDbContext>();
+        SeedDatabase.DoSeed(db);
+    }
 }
 
 // Configure the HTTP request pipeline.
@@ -44,3 +49,9 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
+// NEEDED FOR INTEGRATION TESTING
+public partial class Program()
+{
+    
+}

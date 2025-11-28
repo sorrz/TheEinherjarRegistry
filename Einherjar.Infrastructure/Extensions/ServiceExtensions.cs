@@ -15,7 +15,7 @@ public static class ServiceExtensions
 
         // Register DbContext
         services.AddDbContext<WarriorDbContext>(options =>
-            options.UseSqlite(connectionString));
+            options.UseSqlServer(connectionString));
 
         return services;
     }

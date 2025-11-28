@@ -1,7 +1,13 @@
 ﻿using WebPortal.Models;
+using WebPortal.Services;
 
-namespace WebPortal.Services;
+namespace WebPortal.Handlers;
 
+
+
+/// <summary>
+/// IM ACTUALLY AN API, YOU DIDN'T SEE ANYTHING HERE
+/// </summary>
 public class WarriorHandler : IWarriorHandler
 {
     private readonly IWarriorService _warriorService;

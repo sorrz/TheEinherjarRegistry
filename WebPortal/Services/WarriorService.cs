@@ -4,6 +4,10 @@ using WebPortal.Models;
 
 namespace WebPortal.Services;
 
+
+/// <summary>
+/// I'M THE SERVICE IMPLEMENTATION FOR DATABASE ACCESS
+/// </summary>
 public class WarriorService : IWarriorService
 {
     private readonly WarriorDbContext _warriorContext;

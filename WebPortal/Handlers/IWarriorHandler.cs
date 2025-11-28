@@ -1,7 +1,9 @@
 ﻿using WebPortal.Models;
 
-namespace WebPortal.Services;
-
+namespace WebPortal.Handlers;
+/// <summary>
+/// DONT LOOK AT ME, I'M ACTUALLY AN API
+/// </summary>
 public interface IWarriorHandler
 {
     Task<List<Warrior>> GetWarriorsAsync();
