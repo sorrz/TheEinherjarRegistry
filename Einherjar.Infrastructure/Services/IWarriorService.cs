@@ -2,6 +2,9 @@
 
 namespace WebPortal.Services;
 
+/// <summary>
+/// I'M THE SERVICE INTERFACE'
+/// </summary>
 public interface IWarriorService
 {
     Task<List<Warrior>> GetAllAsync();

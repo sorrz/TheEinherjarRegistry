@@ -4,9 +4,8 @@ using WebPortal.Services;
 namespace WebPortal.Handlers;
 
 
-
 /// <summary>
-/// IM ACTUALLY AN API, YOU DIDN'T SEE ANYTHING HERE
+/// Handler for warrior operations, Implementing IWarriorHandler interface
 /// </summary>
 public class WarriorHandler : IWarriorHandler
 {

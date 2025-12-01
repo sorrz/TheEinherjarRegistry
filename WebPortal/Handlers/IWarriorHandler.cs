@@ -1,8 +1,9 @@
 ﻿using WebPortal.Models;
 
 namespace WebPortal.Handlers;
+
 /// <summary>
-/// DONT LOOK AT ME, I'M ACTUALLY AN API
+/// Interface for warrior operations
 /// </summary>
 public interface IWarriorHandler
 {
