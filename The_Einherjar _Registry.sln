@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebPortalIntegrationTests",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InfrastruktureUnitTests", "InfrastruktureUnitTests\InfrastruktureUnitTests.csproj", "{629E069D-BB1E-492A-BBFC-E779E37D7D4C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebAppPlaywrightTesting", "WebAppPlaywrightTesting\WebAppPlaywrightTesting.csproj", "{6711204E-06D2-4DC1-B70D-FF00669200F3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +32,9 @@ Global
 		{629E069D-BB1E-492A-BBFC-E779E37D7D4C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{629E069D-BB1E-492A-BBFC-E779E37D7D4C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{629E069D-BB1E-492A-BBFC-E779E37D7D4C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6711204E-06D2-4DC1-B70D-FF00669200F3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6711204E-06D2-4DC1-B70D-FF00669200F3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6711204E-06D2-4DC1-B70D-FF00669200F3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6711204E-06D2-4DC1-B70D-FF00669200F3}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
