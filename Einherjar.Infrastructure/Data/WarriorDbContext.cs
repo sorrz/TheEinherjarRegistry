@@ -8,5 +8,5 @@ public class WarriorDbContext : DbContext
     public WarriorDbContext(DbContextOptions<WarriorDbContext> options)
         : base(options) { }
 
-    public DbSet<Warrior> Warriors { get; set; }
+    public virtual DbSet<Warrior> Warriors { get; set; }
 }
