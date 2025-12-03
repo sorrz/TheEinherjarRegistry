@@ -18,6 +18,4 @@ public class WebAppPlaywrightTests : PageTest
 // pwsh bin/Debug/netX/playwright.ps1 codegen demo.playwright.dev/todomvc
 
 
-
-    
 }
