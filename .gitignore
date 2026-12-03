@@ -9,3 +9,5 @@ riderModule.iml
 /*.db
 .vs/
 /.idea/
+# start-app.ps1 bygger hit
+.run/

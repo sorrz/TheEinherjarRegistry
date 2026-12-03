@@ -42,6 +42,22 @@ Start-Sleep -Seconds 3   # loggraden kommer strax före första inloggningen gå
 
 $env:ConnectionStrings__WarriorDb = "Server=localhost,$SqlPort;Database=WarriorsDb;User Id=sa;Password=$saPassword;TrustServerCertificate=True"
 
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+
+# Bygg till en EGEN mapp (.run\WebPortal). Annars låser den körande appen
+# WebPortal\bin och "dotnet build"/"dotnet test" av integrationstesterna
+# misslyckas med "file is locked by WebPortal" medan appen är igång.
 $repoRoot = Split-Path -Parent $PSScriptRoot
+$projectDir = Join-Path $repoRoot 'WebPortal'
+$runDir = Join-Path $repoRoot '.run\WebPortal'
+Write-Host "Bygger WebPortal till $runDir ..."
+dotnet build $projectDir -o $runDir -v q -nologo
+if ($LASTEXITCODE -ne 0) { throw 'Bygget misslyckades.' }
+
 Write-Host 'Startar WebPortal på http://localhost:5154  (Ctrl+C för att stoppa)'
-dotnet run --project (Join-Path $repoRoot 'WebPortal') --launch-profile http
+Push-Location $projectDir   # content root = projektmappen (appsettings.json, wwwroot)
+try {
+    dotnet (Join-Path $runDir 'WebPortal.dll') --urls http://localhost:5154
+} finally {
+    Pop-Location
+}
