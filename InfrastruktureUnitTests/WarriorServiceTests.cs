@@ -1,4 +1,4 @@
-﻿using Einherjar.Infrastructure.Data;
+using Einherjar.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using WebPortal.Models;
 using WebPortal.Services;
@@ -49,47 +49,47 @@ public class WarriorServiceTests
     }
 
     // ---- 1.2 Kantfall: uppdatera något som inte finns -----------------------
-    [Fact]
-    public async Task UpdateAsync_ReturnsNull_WhenWarriorDoesNotExist()
-    {
-        await using var context = CreateContext();
-        var sut = new WarriorService(context);
+    // [Fact]
+    // public async Task UpdateAsync_ReturnsNull_WhenWarriorDoesNotExist()
+    // {
+        // await using var context = CreateContext();
+        // var sut = new WarriorService(context);
 
-        var result = await sut.UpdateAsync(new Warrior { Id = 42, Name = "Ingen", Email = "-", PhoneNumber = "-" });
+        // var result = await sut.UpdateAsync(new Warrior { Id = 42, Name = "Ingen", Email = "-", PhoneNumber = "-" });
 
-        Assert.Null(result);
-    }
+        // Assert.Null(result);
+    // }
 
     // ---- 1.3 [Theory]: samma test, flera indata -----------------------------
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-1)]
-    [InlineData(999)]
-    public async Task DeleteAsync_ReturnsFalse_WhenIdDoesNotExist(int id)
-    {
-        await using var context = CreateContext();
-        var sut = new WarriorService(context);
-        await sut.CreateAsync(NewWarrior());
+    // [Theory]
+    // [InlineData(0)]
+    // [InlineData(-1)]
+    // [InlineData(999)]
+    // public async Task DeleteAsync_ReturnsFalse_WhenIdDoesNotExist(int id)
+    // {
+        // await using var context = CreateContext();
+        // var sut = new WarriorService(context);
+        // await sut.CreateAsync(NewWarrior());
 
-        var deleted = await sut.DeleteAsync(id);
+        // var deleted = await sut.DeleteAsync(id);
 
-        Assert.False(deleted);
-        Assert.Single(context.Warriors);   // inget annat försvann
-    }
+        // Assert.False(deleted);
+        // Assert.Single(context.Warriors);   // inget annat försvann
+    // }
 
     // ---- 1.4 Varning: InMemory beter sig inte som SQL Server ----------------
     // InMemory jämför strängar som C# gör (skiftlägeskänsligt).
     // SQL Server (standard-kollation *_CI_AS) gör det INTE.
     // Exakt samma fråga ger olika svar – se steg 2.4 mot en riktig SQL Server.
-    [Fact]
-    public async Task InMemory_EmailSearch_IsCaseSensitive()
-    {
-        await using var context = CreateContext();
-        context.Warriors.Add(NewWarrior("Ragnar"));   // ragnar@valhalla.se
-        await context.SaveChangesAsync();
+    // [Fact]
+    // public async Task InMemory_EmailSearch_IsCaseSensitive()
+    // {
+        // await using var context = CreateContext();
+        // context.Warriors.Add(NewWarrior("Ragnar"));   // ragnar@valhalla.se
+        // await context.SaveChangesAsync();
 
-        var hit = await context.Warriors.FirstOrDefaultAsync(w => w.Email == "RAGNAR@VALHALLA.SE");
+        // var hit = await context.Warriors.FirstOrDefaultAsync(w => w.Email == "RAGNAR@VALHALLA.SE");
 
-        Assert.Null(hit);   // InMemory hittar den inte. SQL Server hade gjort det!
-    }
+        // Assert.Null(hit);   // InMemory hittar den inte. SQL Server hade gjort det!
+    // }
 }

@@ -46,24 +46,24 @@ public abstract class BlazorPageTest : PageTest
     // ---- 3.6 Trace: en "svart låda" för varje test ---------------------------
     // Spelar in skärmbilder, DOM, nätverk och konsol. Sparas bara när testet faller.
     // Öppna:  pwsh bin/Debug/net9.0/playwright.ps1 show-trace <fil>.zip
-    [TestInitialize]
-    public async Task StartTracingAsync()
-    {
-        await Context.Tracing.StartAsync(new() { Screenshots = true, Snapshots = true, Sources = true });
-    }
+    // [TestInitialize]
+    // public async Task StartTracingAsync()
+    // {
+        // await Context.Tracing.StartAsync(new() { Screenshots = true, Snapshots = true, Sources = true });
+    // }
 
-    [TestCleanup]
-    public async Task StopTracingAsync()
-    {
-        var failed = TestContext.CurrentTestOutcome != UnitTestOutcome.Passed;
-        string? path = null;
-        if (failed)
-        {
-            path = Path.Combine(Environment.CurrentDirectory, "playwright-traces", $"{TestContext.TestName}.zip");
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        }
+    // [TestCleanup]
+    // public async Task StopTracingAsync()
+    // {
+        // var failed = TestContext.CurrentTestOutcome != UnitTestOutcome.Passed;
+        // string? path = null;
+        // if (failed)
+        // {
+            // path = Path.Combine(Environment.CurrentDirectory, "playwright-traces", $"{TestContext.TestName}.zip");
+            // Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        // }
 
-        await Context.Tracing.StopAsync(new() { Path = path });
-        if (path is not null) TestContext.WriteLine($"Trace sparad: {path}");
-    }
+        // await Context.Tracing.StopAsync(new() { Path = path });
+        // if (path is not null) TestContext.WriteLine($"Trace sparad: {path}");
+    // }
 }

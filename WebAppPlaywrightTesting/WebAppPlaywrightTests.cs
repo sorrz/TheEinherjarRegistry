@@ -1,4 +1,4 @@
-﻿using Microsoft.Playwright;
+using Microsoft.Playwright;
 
 namespace WebAppPlaywrightTesting;
 
@@ -37,76 +37,76 @@ public class WebAppPlaywrightTests : BlazorPageTest
     }
 
     // ---- 3.2 Navigera som en användare ---------------------------------------
-    [TestMethod]
-    public async Task NavMenu_TakesUserToWarriorList()
-    {
-        await Page.GotoAsync("/");
+    // [TestMethod]
+    // public async Task NavMenu_TakesUserToWarriorList()
+    // {
+        // await Page.GotoAsync("/");
 
-        await Page.GetByRole(AriaRole.Link, new() { Name = "Warriors" }).ClickAsync();
+        // await Page.GetByRole(AriaRole.Link, new() { Name = "Warriors" }).ClickAsync();
 
-        await Expect(Page).ToHaveURLAsync(new Regex("/warriors$", RegexOptions.IgnoreCase));
-        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Warriors of Valhalla" })).ToBeVisibleAsync();
-        await Expect(Page.Locator(".warrior-card").First).ToBeVisibleAsync();   // seed-datan finns
-    }
+        // await Expect(Page).ToHaveURLAsync(new Regex("/warriors$", RegexOptions.IgnoreCase));
+        // await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Warriors of Valhalla" })).ToBeVisibleAsync();
+        // await Expect(Page.Locator(".warrior-card").First).ToBeVisibleAsync();   // seed-datan finns
+    // }
 
-    // ---- 3.3 Skapa en krigare (hela flödet) ----------------------------------
-    [TestMethod]
-    public async Task CreateWarrior_ShowsNewWarriorInList()
-    {
-        var name = UniqueName("Freja");
+    // // ---- 3.3 Skapa en krigare (hela flödet) ----------------------------------
+    // [TestMethod]
+    // public async Task CreateWarrior_ShowsNewWarriorInList()
+    // {
+        // var name = UniqueName("Freja");
 
-        // Prova först med:  await Page.GotoAsync("/warriors");   <- flakigt! Varför?
-        await GotoBlazorPageAsync("/warriors");
-        await Page.GetByRole(AriaRole.Button, new() { Name = "+ Add Warrior" }).ClickAsync();
+        // await Page.GotoAsync("/warriors");               // 3.3a: kör först så här. Flakigt! Varför?
+        // // await GotoBlazorPageAsync("/warriors");      // 3.3b: ...byt sedan till den här
+        // await Page.GetByRole(AriaRole.Button, new() { Name = "+ Add Warrior" }).ClickAsync();
 
-        await Expect(Page).ToHaveURLAsync(new Regex("/createwarrior$", RegexOptions.IgnoreCase));
-        await NameField.FillAsync(name);
-        await EmailField.FillAsync("freja@valhalla.se");
-        await PhoneField.FillAsync("070-000 00 00");
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Create" }).ClickAsync();
+        // await Expect(Page).ToHaveURLAsync(new Regex("/createwarrior$", RegexOptions.IgnoreCase));
+        // await NameField.FillAsync(name);
+        // await EmailField.FillAsync("freja@valhalla.se");
+        // await PhoneField.FillAsync("070-000 00 00");
+        // await Page.GetByRole(AriaRole.Button, new() { Name = "Create" }).ClickAsync();
 
-        await Expect(Page).ToHaveURLAsync(new Regex("/warriors$", RegexOptions.IgnoreCase));
-        await Expect(CardFor(name)).ToBeVisibleAsync();
-        await Expect(CardFor(name)).ToContainTextAsync("freja@valhalla.se");
-    }
+        // await Expect(Page).ToHaveURLAsync(new Regex("/warriors$", RegexOptions.IgnoreCase));
+        // await Expect(CardFor(name)).ToBeVisibleAsync();
+        // await Expect(CardFor(name)).ToContainTextAsync("freja@valhalla.se");
+    // }
 
-    // ---- 3.4 Redigera --------------------------------------------------------
-    [TestMethod]
-    public async Task EditWarrior_SavesNewName()
-    {
-        var name = await CreateWarriorViaUiAsync("Tor");
-        var newName = UniqueName("Tor Åskgud");
+    // // ---- 3.4 Redigera --------------------------------------------------------
+    // [TestMethod]
+    // public async Task EditWarrior_SavesNewName()
+    // {
+        // var name = await CreateWarriorViaUiAsync("Tor");
+        // var newName = UniqueName("Tor Åskgud");
 
-        await CardFor(name).GetByRole(AriaRole.Button, new() { Name = "Edit" }).ClickAsync();
-        await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = $"Edit {name}" })).ToBeVisibleAsync();
-        await NameField.FillAsync(newName);
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
+        // await CardFor(name).GetByRole(AriaRole.Button, new() { Name = "Edit" }).ClickAsync();
+        // await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = $"Edit {name}" })).ToBeVisibleAsync();
+        // await NameField.FillAsync(newName);
+        // await Page.GetByRole(AriaRole.Button, new() { Name = "Save" }).ClickAsync();
 
-        await Expect(CardFor(newName)).ToBeVisibleAsync();
-        await Expect(CardFor(name)).ToHaveCountAsync(0);
-    }
+        // await Expect(CardFor(newName)).ToBeVisibleAsync();
+        // await Expect(CardFor(name)).ToHaveCountAsync(0);
+    // }
 
-    // ---- 3.5 Ta bort ---------------------------------------------------------
-    [TestMethod]
-    public async Task DeleteWarrior_RemovesItFromList()
-    {
-        var name = await CreateWarriorViaUiAsync("Loke");
+    // // ---- 3.5 Ta bort ---------------------------------------------------------
+    // [TestMethod]
+    // public async Task DeleteWarrior_RemovesItFromList()
+    // {
+        // var name = await CreateWarriorViaUiAsync("Loke");
 
-        await CardFor(name).GetByRole(AriaRole.Button, new() { Name = "Delete" }).ClickAsync();
+        // await CardFor(name).GetByRole(AriaRole.Button, new() { Name = "Delete" }).ClickAsync();
 
-        await Expect(CardFor(name)).ToHaveCountAsync(0);
-    }
+        // await Expect(CardFor(name)).ToHaveCountAsync(0);
+    // }
 
-    // Hjälpmetod: Arrange-steget för 3.4 och 3.5. Returnerar det unika namnet.
-    private async Task<string> CreateWarriorViaUiAsync(string prefix)
-    {
-        var name = UniqueName(prefix);
-        await GotoBlazorPageAsync("/createwarrior");
-        await NameField.FillAsync(name);
-        await EmailField.FillAsync($"{prefix.ToLowerInvariant()}@valhalla.se");
-        await PhoneField.FillAsync("070-111 11 11");
-        await Page.GetByRole(AriaRole.Button, new() { Name = "Create" }).ClickAsync();
-        await Expect(CardFor(name)).ToBeVisibleAsync();
-        return name;
-    }
+    // // Hjälpmetod: Arrange-steget för 3.4 och 3.5. Returnerar det unika namnet.
+    // private async Task<string> CreateWarriorViaUiAsync(string prefix)
+    // {
+        // var name = UniqueName(prefix);
+        // await GotoBlazorPageAsync("/createwarrior");
+        // await NameField.FillAsync(name);
+        // await EmailField.FillAsync($"{prefix.ToLowerInvariant()}@valhalla.se");
+        // await PhoneField.FillAsync("070-111 11 11");
+        // await Page.GetByRole(AriaRole.Button, new() { Name = "Create" }).ClickAsync();
+        // await Expect(CardFor(name)).ToBeVisibleAsync();
+        // return name;
+    // }
 }

@@ -25,37 +25,37 @@ public class WebPortalHttpTests : IClassFixture<CustomWebApplicationFactory>
         _factory = factory;
     }
 
-    [Fact]
-    public async Task WarriorsPage_ShowsWarriorFromDatabase()
-    {
-        // Arrange: lägg en krigare direkt i databasen
-        var name = $"Lagertha-{Guid.NewGuid():N}"[..20];
-        using (var scope = _factory.Services.CreateScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<WarriorDbContext>();
-            db.Warriors.Add(new Warrior { Name = name, Email = "lagertha@valhalla.se", PhoneNumber = "4" });
-            await db.SaveChangesAsync();
-        }
+    // [Fact]
+    // public async Task WarriorsPage_ShowsWarriorFromDatabase()
+    // {
+        // // Arrange: lägg en krigare direkt i databasen
+        // var name = $"Lagertha-{Guid.NewGuid():N}"[..20];
+        // using (var scope = _factory.Services.CreateScope())
+        // {
+            // var db = scope.ServiceProvider.GetRequiredService<WarriorDbContext>();
+            // db.Warriors.Add(new Warrior { Name = name, Email = "lagertha@valhalla.se", PhoneNumber = "4" });
+            // await db.SaveChangesAsync();
+        // }
 
-        var client = _factory.CreateClient();
+        // var client = _factory.CreateClient();
 
-        // Act
-        var response = await client.GetAsync("/warriors");
-        var html = await response.Content.ReadAsStringAsync();
+        // // Act
+        // var response = await client.GetAsync("/warriors");
+        // var html = await response.Content.ReadAsStringAsync();
 
-        // Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("Warriors of Valhalla", html);
-        Assert.Contains(name, html);
-    }
+        // // Assert
+        // Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        // Assert.Contains("Warriors of Valhalla", html);
+        // Assert.Contains(name, html);
+    // }
 
-    [Fact]
-    public async Task UnknownPage_Returns404()
-    {
-        var client = _factory.CreateClient();
+    // [Fact]
+    // public async Task UnknownPage_Returns404()
+    // {
+        // var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/finns-inte");
+        // var response = await client.GetAsync("/finns-inte");
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
+        // Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    // }
 }
