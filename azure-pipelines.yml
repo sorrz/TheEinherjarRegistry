@@ -1,0 +1,132 @@
+# ============================================================================
+# STEG 4 – Azure Pipelines: samma tester, men automatiskt vid varje push/PR
+# ----------------------------------------------------------------------------
+# Körs på Microsofts hostade Linux-agent (ubuntu-latest), som har Docker.
+#   Jobb 1: bygg + enhetstester + integrationstester (Testcontainers) + täckning
+#   Jobb 2: starta SQL Server + appen, kör Playwright, spara traces om något faller
+# Ett rött test stoppar pipelinen och PR:en kan inte slås ihop (med branch policy).
+#
+# OBS: exempelfil för föreläsningen – inte körd mot en riktig Azure DevOps-org.
+# ============================================================================
+
+trigger:
+  branches:
+    include:
+      - master
+
+pr:
+  branches:
+    include:
+      - master
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
+  solution: 'The_Einherjar _Registry.sln'
+  # Engångscontainer som bara lever under jobbet. I riktiga projekt: hemlig
+  # pipeline-variabel eller Azure Key Vault – aldrig lösenord i klartext i yml.
+  sqlSaPassword: 'Einherjar!Ci2026'
+
+stages:
+  - stage: Test
+    displayName: Bygg och testa
+    jobs:
+      # ---------------------------------------------------------------------
+      - job: UnitAndIntegration
+        displayName: Enhets- och integrationstester
+        steps:
+          - task: UseDotNet@2
+            displayName: .NET 8 SDK
+            inputs:
+              packageType: sdk
+              version: 8.x
+
+          - task: UseDotNet@2
+            displayName: .NET 9 SDK
+            inputs:
+              packageType: sdk
+              version: 9.x
+
+          - script: dotnet build "$(solution)" -c $(buildConfiguration)
+            displayName: Bygg
+
+          - task: DotNetCoreCLI@2
+            displayName: Enhetstester
+            inputs:
+              command: test
+              projects: InfrastruktureUnitTests/InfrastruktureUnitTests.csproj
+              arguments: '-c $(buildConfiguration) --no-build --collect "XPlat Code Coverage"'
+              publishTestResults: true   # resultat syns under fliken "Tests" i körningen
+
+          - task: DotNetCoreCLI@2
+            displayName: Integrationstester (SQL Server i Docker via Testcontainers)
+            inputs:
+              command: test
+              projects: WebPortalIntegrationTests/WebPortalIntegrationTests.csproj
+              arguments: '-c $(buildConfiguration) --no-build --collect "XPlat Code Coverage"'
+              publishTestResults: true
+
+          - task: PublishCodeCoverageResults@2
+            displayName: Publicera kodtäckning
+            inputs:
+              summaryFileLocation: '$(Agent.TempDirectory)/**/coverage.cobertura.xml'
+
+      # ---------------------------------------------------------------------
+      - job: E2E
+        displayName: Playwright end-to-end
+        dependsOn: UnitAndIntegration      # bara om de snabba testerna är gröna
+        steps:
+          - task: UseDotNet@2
+            displayName: .NET 8 SDK
+            inputs:
+              packageType: sdk
+              version: 8.x
+
+          - task: UseDotNet@2
+            displayName: .NET 9 SDK
+            inputs:
+              packageType: sdk
+              version: 9.x
+
+          - script: dotnet build "$(solution)" -c $(buildConfiguration)
+            displayName: Bygg
+
+          - script: |
+              docker run -d --name einherjar-sql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$(sqlSaPassword)" \
+                -p 14333:1433 mcr.microsoft.com/mssql/server:2022-CU14-ubuntu-22.04
+              for i in $(seq 1 60); do
+                docker logs einherjar-sql 2>&1 | grep -q "ready for client connections" && break
+                sleep 2
+              done
+              sleep 5
+            displayName: Starta SQL Server (Docker)
+
+          - script: |
+              export ConnectionStrings__WarriorDb="Server=localhost,14333;Database=WarriorsDb;User Id=sa;Password=$(sqlSaPassword);TrustServerCertificate=True"
+              nohup dotnet run --project WebPortal -c $(buildConfiguration) --no-build --launch-profile http > $(Agent.TempDirectory)/webportal.log 2>&1 &
+              for i in $(seq 1 60); do
+                curl -sf http://localhost:5154/ > /dev/null && echo "WebPortal svarar" && exit 0
+                sleep 2
+              done
+              echo "WebPortal startade inte"; cat $(Agent.TempDirectory)/webportal.log; exit 1
+            displayName: Starta WebPortal i bakgrunden
+
+          - pwsh: WebAppPlaywrightTesting/bin/$(buildConfiguration)/net9.0/playwright.ps1 install --with-deps chromium
+            displayName: Installera Playwright-webbläsare
+
+          - task: DotNetCoreCLI@2
+            displayName: Playwright-tester
+            inputs:
+              command: test
+              projects: WebAppPlaywrightTesting/WebAppPlaywrightTesting.csproj
+              arguments: '-c $(buildConfiguration) --no-build'
+              publishTestResults: true
+
+          - task: PublishPipelineArtifact@1
+            displayName: Spara Playwright-traces (bara vid fel)
+            condition: failed()
+            inputs:
+              targetPath: WebAppPlaywrightTesting/bin/$(buildConfiguration)/net9.0/playwright-traces
+              artifact: playwright-traces
