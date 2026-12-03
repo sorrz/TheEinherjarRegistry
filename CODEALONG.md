@@ -1,6 +1,6 @@
 # Code-along: Testning i .NET – Unit, Integration och Playwright
 
-Gästföreläsning. Två grenar:
+Gästföreläsning, 1,5 timme. Två grenar:
 
 | Gren | Innehåll |
 |---|---|
@@ -21,7 +21,7 @@ Gästföreläsning. Två grenar:
    pwsh WebAppPlaywrightTesting/bin/Debug/net9.0/playwright.ps1 install chromium
    ```
 
-## Steg 1 – Enhetstester (snabbt, ~15 min)
+## Steg 1 – Enhetstester (snabbt, ~7 min)
 
 Fil: `InfrastruktureUnitTests/WarriorServiceTests.cs` och `WarriorHandlerTests.cs`
 
@@ -37,7 +37,7 @@ Fil: `InfrastruktureUnitTests/WarriorServiceTests.cs` och `WarriorHandlerTests.c
 dotnet test InfrastruktureUnitTests
 ```
 
-## Steg 2 – Integrationstester (fördjupning, ~35 min)
+## Steg 2 – Integrationstester (fördjupning, ~22 min)
 
 Filer: `WebPortalIntegrationTests/Infra/CustomWebApplicationFactory.cs`, `.../ServiceIntegrationTests.cs`, `WebPortalHttpTests.cs`
 
@@ -55,7 +55,7 @@ dotnet test WebPortalIntegrationTests
 docker ps        # under körningen: se containrarna komma och gå
 ```
 
-## Steg 3 – Playwright (fördjupning, ~40 min)
+## Steg 3 – Playwright (fördjupning, ~25 min)
 
 Starta appen i ett **eget** terminalfönster (SQL Server i Docker + WebPortal på http://localhost:5154):
 
